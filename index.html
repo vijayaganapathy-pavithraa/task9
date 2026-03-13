@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Task 09 — Clean O2 Filter</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Share Tech Mono',monospace;background:#0a0e1a;color:#c8f0d0;min-height:100vh;padding:2rem 1rem;display:flex;align-items:center;justify-content:center;}
+.container{max-width:560px;width:100%;background:#0d1520;border:1px solid #2a4a3a;border-radius:12px;padding:2rem;}
+.task-num{font-size:.65rem;color:#3a5a4a;letter-spacing:2px;margin-bottom:.4rem;}
+.task-title{font-family:'Orbitron',monospace;color:#e8ff6b;font-size:1rem;margin-bottom:.2rem;letter-spacing:2px;}
+.task-room{font-size:.65rem;color:#3a5a4a;letter-spacing:2px;margin-bottom:1rem;}
+.task-desc{font-size:.75rem;color:#8ab09a;line-height:1.7;margin-bottom:1.4rem;}
+.game-frame{border:1px solid #1a3a2a;border-radius:8px;background:#060d14;padding:1rem;font-size:.75rem;}
+.result-banner{display:none;margin-top:.8rem;padding:.6rem 1rem;border-radius:6px;font-family:'Orbitron',monospace;font-size:.75rem;text-align:center;letter-spacing:1px;}
+.result-banner.win{background:#0a2a1a;color:#2ecc71;border:1px solid #0a4a2a;display:block;}
+.result-banner.lose{background:#2a0a0a;color:#e74c3c;border:1px solid #4a1a1a;display:block;}
+.restart-btn{display:block;width:100%;margin-top:1rem;padding:.7rem;background:#1a3a2a;color:#2ecc71;border:1px solid #2ecc71;border-radius:6px;font-family:'Orbitron',monospace;font-size:.7rem;font-weight:700;letter-spacing:2px;cursor:pointer;text-align:center;}
+.restart-btn:hover{background:#2ecc71;color:#0a0e1a;}
+.filter-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:240px;margin:0 auto;}
+.filter-tile{aspect-ratio:1;border-radius:4px;cursor:pointer;border:1px solid #1a3a2a;background:#0a1520;display:flex;align-items:center;justify-content:center;font-size:.9rem;transition:all .15s;}
+.filter-tile.clogged{background:#2a0a0a;border-color:#e74c3c;}
+.filter-tile.cleared{background:#0a2a1a;border-color:#2ecc71;cursor:default;}
+.filter-tile.fail{background:#4a0a0a;border-color:#ff0000;}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="task-num">TASK 09 · EASY</div>
+  <div class="task-title">🧹 Clean O2 Filter</div>
+  <div class="task-room">O2 — Outside Corridor · Filter Box</div>
+  <div class="task-desc">Red tiles are clogged. Click each red tile to clear it. Do NOT click a clean tile — one wrong press fails the task.</div>
+  <div class="game-frame" id="gameFrame"></div>
+  <div class="result-banner" id="resultBanner"></div>
+  <button class="restart-btn" id="restartBtn" style="display:none" onclick="start()">↺ RESTART TASK</button>
+</div>
+<script>
+function taskComplete(){
+  document.getElementById('resultBanner').className='result-banner win';
+  document.getElementById('resultBanner').textContent='✔ TASK COMPLETE — GOOD WORK, CREWMATE';
+  document.getElementById('restartBtn').style.display='block';
+}
+function taskFailed(msg){
+  document.getElementById('resultBanner').className='result-banner lose';
+  document.getElementById('resultBanner').textContent='✘ '+(msg||'TASK FAILED — TRY AGAIN');
+  document.getElementById('restartBtn').style.display='block';
+}
+function start(){
+  document.getElementById('resultBanner').className='result-banner';
+  document.getElementById('resultBanner').textContent='';
+  document.getElementById('restartBtn').style.display='none';
+  const frame=document.getElementById('gameFrame');
+  const size=25;
+  const clogged=new Set();
+  while(clogged.size<8)clogged.add(Math.floor(Math.random()*size));
+  const cleared=new Set();let failed=false;
+  frame.innerHTML=`<div style="font-size:.65rem;color:#3a5a4a;letter-spacing:1px;margin-bottom:.8rem;">Click only the RED clogged tiles to clear them</div>
+    <div class="filter-grid" id="filterGrid"></div>
+    <div style="font-size:.65rem;color:#3a5a4a;margin-top:.6rem;">Cleared: <span id="clearCount">0</span>/${clogged.size}</div>`;
+  const gridEl=document.getElementById('filterGrid');
+  for(let i=0;i<size;i++){
+    const tile=document.createElement('div');
+    tile.className='filter-tile'+(clogged.has(i)?' clogged':'');
+    tile.textContent=clogged.has(i)?'🔴':'';tile.dataset.i=i;
+    tile.onclick=function(){
+      if(failed)return;const idx=parseInt(this.dataset.i);if(this.classList.contains('cleared'))return;
+      if(clogged.has(idx)){
+        this.classList.remove('clogged');this.classList.add('cleared');this.textContent='✓';
+        cleared.add(idx);document.getElementById('clearCount').textContent=cleared.size;
+        if(cleared.size===clogged.size)setTimeout(taskComplete,400);
+      } else {
+        failed=true;this.classList.add('fail');this.textContent='✗';
+        taskFailed('Wrong tile pressed — task failed!');
+      }
+    };
+    gridEl.appendChild(tile);
+  }
+}
+start();
+</script>
+</body>
+</html>
